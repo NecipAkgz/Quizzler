@@ -57,17 +57,18 @@ public class MainActivity extends Activity {
         mScoreTextView = findViewById(R.id.score);
         mProgressBar = findViewById(R.id.progress_bar);
 
-        mQuestion = mQuestionBank[mIndex].getQuestionID();
-        mQuestionTextView.setText(mQuestion);
-        
         if (savedInstanceState != null) {
             mScore = savedInstanceState.getInt("ScoreKey");
-            mQuestion = savedInstanceState.getInt("IndexKey");
+            mIndex = savedInstanceState.getInt("IndexKey");
             mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+            mProgressBar.setProgress(mIndex * PROGRESS_BAR_INCREMENT);
         } else {
             mScore = 0;
-            mQuestion = 0;
+            mIndex = 0;
         }
+
+        mQuestion = mQuestionBank[mIndex].getQuestionID();
+        mQuestionTextView.setText(mQuestion);
         mTrueButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
