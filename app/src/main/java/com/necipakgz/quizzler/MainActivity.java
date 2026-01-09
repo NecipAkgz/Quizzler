@@ -49,25 +49,28 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
-
         mTrueButton = findViewById(R.id.true_button);
         mFalseButton = findViewById(R.id.false_button);
         mQuestionTextView = findViewById(R.id.question_text_view);
         mScoreTextView = findViewById(R.id.score);
         mProgressBar = findViewById(R.id.progress_bar);
 
-        mQuestion = mQuestionBank[mIndex].getQuestionID();
-        mQuestionTextView.setText(mQuestion);
-        
         if (savedInstanceState != null) {
             mScore = savedInstanceState.getInt("ScoreKey");
-            mQuestion = savedInstanceState.getInt("IndexKey");
-            mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+            mIndex = savedInstanceState.getInt("IndexKey");
         } else {
             mScore = 0;
-            mQuestion = 0;
+            mIndex = 0;
         }
+
+        mQuestion = mQuestionBank[mIndex].getQuestionID();
+        mQuestionTextView.setText(mQuestion);
+        mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+
+        // Restore or initialize progress
+        mProgressBar.setProgress(mIndex * PROGRESS_BAR_INCREMENT);
+        mProgressBar.setContentDescription("Question " + (mIndex + 1) + " of " + mQuestionBank.length);
+
         mTrueButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -87,6 +90,7 @@ public class MainActivity extends Activity {
 
     private void updateQuestion() {
         mIndex = (mIndex + 1) % (mQuestionBank.length);
+
         if (mIndex == 0) {
             AlertDialog.Builder alert = new AlertDialog.Builder(this);
             alert.setTitle("Game Over");
@@ -98,13 +102,26 @@ public class MainActivity extends Activity {
                     finish();
                 }
             });
+            alert.setNegativeButton("Restart Quiz", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    mScore = 0;
+                    mIndex = 0;
+                    mQuestion = mQuestionBank[mIndex].getQuestionID();
+                    mQuestionTextView.setText(mQuestion);
+                    mProgressBar.setProgress(0);
+                    mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+                    mProgressBar.setContentDescription("Question " + (mIndex + 1) + " of " + mQuestionBank.length);
+                }
+            });
             alert.show();
-
         }
+
         mQuestion = mQuestionBank[mIndex].getQuestionID();
         mQuestionTextView.setText(mQuestion);
-        mProgressBar.incrementProgressBy(PROGRESS_BAR_INCREMENT);
+        mProgressBar.setProgress(mIndex * PROGRESS_BAR_INCREMENT);
         mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+        mProgressBar.setContentDescription("Question " + (mIndex + 1) + " of " + mQuestionBank.length);
     }
 
     private void checkAnswer(boolean userSelection) {
