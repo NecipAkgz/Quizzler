@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -57,20 +58,23 @@ public class MainActivity extends Activity {
         mScoreTextView = findViewById(R.id.score);
         mProgressBar = findViewById(R.id.progress_bar);
 
-        mQuestion = mQuestionBank[mIndex].getQuestionID();
-        mQuestionTextView.setText(mQuestion);
-        
         if (savedInstanceState != null) {
             mScore = savedInstanceState.getInt("ScoreKey");
-            mQuestion = savedInstanceState.getInt("IndexKey");
-            mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+            mIndex = savedInstanceState.getInt("IndexKey");
         } else {
             mScore = 0;
-            mQuestion = 0;
+            mIndex = 0;
         }
+
+        mQuestion = mQuestionBank[mIndex].getQuestionID();
+        mQuestionTextView.setText(mQuestion);
+        mScoreTextView.setText("Score " + mScore + "/" + mQuestionBank.length);
+        mProgressBar.setProgress(mIndex * PROGRESS_BAR_INCREMENT);
+
         mTrueButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 checkAnswer(true);
                 updateQuestion();
             }
@@ -79,6 +83,7 @@ public class MainActivity extends Activity {
         mFalseButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 checkAnswer(false);
                 updateQuestion();
             }
