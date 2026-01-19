@@ -14,7 +14,8 @@
         android:layout_alignParentStart="true"
         android:id="@+id/progress_bar"
         style="@android:style/Widget.ProgressBar.Horizontal"
-        android:indeterminate="false" />
+        android:indeterminate="false"
+        android:contentDescription="@string/progress_bar_description" />
 
     <TextView
         android:layout_width="wrap_content"
